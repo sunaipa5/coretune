@@ -103,11 +103,21 @@ func activate(app *adw.Application) {
 	epbGroup.Add(&epbRow.Widget)
 	epbGroup.SetVisible(state.HasEPB)
 
+	boostGroup := adw.NewPreferencesGroup()
+	boostGroup.SetTitle("Turbo Boost")
+	boostGroup.SetDescription("Allow the CPU to exceed its base clock frequency.")
+	boostRow := adw.NewSwitchRow()
+	boostRow.SetTitle("Enable Turbo Boost")
+	boostRow.SetSubtitle("Disabling lowers heat and power draw under load")
+	boostGroup.Add(&boostRow.Widget)
+	boostGroup.SetVisible(state.HasBoost)
+
 	contentBox.Append(&governorGroup.Widget)
 	contentBox.Append(&eppGroup.Widget)
 	contentBox.Append(&epbGroup.Widget)
+	contentBox.Append(&boostGroup.Widget)
 
-	if !state.HasGovernor && !state.HasEPP && !state.HasEPB {
+	if !state.HasGovernor && !state.HasEPP && !state.HasEPB && !state.HasBoost {
 		emptyGroup := adw.NewPreferencesGroup()
 		emptyGroup.SetTitle("Unsupported Hardware or Driver")
 		emptyGroup.SetDescription("No configurable cpufreq or power interfaces were found in sysfs.")
@@ -147,10 +157,15 @@ func activate(app *adw.Application) {
 			}
 		}
 		epbGroup.SetVisible(s.HasEPB)
+
+		if s.HasBoost {
+			boostRow.SetActive(s.Boost)
+		}
+		boostGroup.SetVisible(s.HasBoost)
 	}
 
-	selectedValues := func() (string, string, string) {
-		g, p, b := "-", "-", "-"
+	selectedValues := func() (string, string, string, string) {
+		g, p, b, t := "-", "-", "-", "-"
 
 		if state.HasGovernor && len(state.AvailableGovernors) > 0 {
 			idx := int(governorRow.GetSelected())
@@ -170,17 +185,26 @@ func activate(app *adw.Application) {
 			b = strconv.Itoa(int(epbRow.GetSelected()))
 		}
 
-		return g, p, b
+		if state.HasBoost {
+			if boostRow.GetActive() {
+				t = "1"
+			} else {
+				t = "0"
+			}
+		}
+
+		return g, p, b, t
 	}
 
 	updateApplyState := func() {
-		g, p, b := selectedValues()
+		g, p, b, t := selectedValues()
 
 		govChanged := state.HasGovernor && g != original.Governor
 		eppChanged := state.HasEPP && p != original.EPP
 		epbChanged := state.HasEPB && b != original.EPB
+		boostChanged := state.HasBoost && ((t == "1") != original.Boost)
 
-		applyButton.SetSensitive(govChanged || eppChanged || epbChanged)
+		applyButton.SetSensitive(govChanged || eppChanged || epbChanged || boostChanged)
 	}
 
 	syncUI(state)
@@ -192,6 +216,7 @@ func activate(app *adw.Application) {
 	governorRow.ConnectNotify(&notifyCallback)
 	eppRow.ConnectNotify(&notifyCallback)
 	epbRow.ConnectNotify(&notifyCallback)
+	boostRow.ConnectNotify(&notifyCallback)
 
 	refreshCallback := func(_ gtk.Button) {
 		state = readCurrentState()
@@ -203,13 +228,13 @@ func activate(app *adw.Application) {
 	refreshButton.ConnectClicked(&refreshCallback)
 
 	applyCallback := func(_ gtk.Button) {
-		g, p, b := selectedValues()
+		g, p, b, t := selectedValues()
 
 		applyButton.SetSensitive(false)
 		toastOverlay.AddToast(adw.NewToast("Waiting for authentication..."))
 
 		go func() {
-			err := applyAsRoot(g, p, b)
+			err := applyAsRoot(g, p, b, t)
 
 			var idleCb glib.SourceFunc = func(uintptr) bool {
 				if err != nil {

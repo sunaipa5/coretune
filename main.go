@@ -22,12 +22,12 @@ func main() {
 			os.Exit(1)
 		}
 
-		if len(os.Args) != 5 {
+		if len(os.Args) != 6 {
 			fmt.Fprintln(os.Stderr, "Invalid arguments.")
 			os.Exit(1)
 		}
 
-		if err := applySettings(os.Args[2], os.Args[3], os.Args[4]); err != nil {
+		if err := applySettings(os.Args[2], os.Args[3], os.Args[4], os.Args[5]); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}

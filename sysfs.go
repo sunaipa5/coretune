@@ -10,7 +10,11 @@ import (
 	"strings"
 )
 
-const epbPath = "/sys/devices/system/cpu/cpu0/power/energy_perf_bias"
+const (
+	epbPath        = "/sys/devices/system/cpu/cpu0/power/energy_perf_bias"
+	intelTurboPath = "/sys/devices/system/cpu/intel_pstate/no_turbo"
+	amdBoostPath   = "/sys/devices/system/cpu/cpufreq/boost"
+)
 
 var epbLabels = []string{
 	"0 - Maximum performance",
@@ -42,6 +46,11 @@ type CPUState struct {
 
 	HasEPB bool
 	EPB    string
+
+	HasBoost      bool
+	BoostPath     string
+	BoostInverted bool // Intel uses no_turbo (1 = disabled, 0 = enabled)
+	Boost         bool
 }
 
 func readFile(path, fallback string) string {
@@ -126,19 +135,22 @@ func readCurrentState() CPUState {
 		}
 	}
 
-	if fileExists(epbPath) {
-		state.HasEPB = true
-		epb := readFile(epbPath, "6")
-		if n, err := strconv.Atoi(epb); err != nil || n < 0 || n > 15 {
-			epb = "6"
-		}
-		state.EPB = epb
+	if fileExists(intelTurboPath) {
+		state.HasBoost = true
+		state.BoostPath = intelTurboPath
+		state.BoostInverted = true
+		state.Boost = readFile(intelTurboPath, "0") == "0"
+	} else if fileExists(amdBoostPath) {
+		state.HasBoost = true
+		state.BoostPath = amdBoostPath
+		state.BoostInverted = false
+		state.Boost = readFile(amdBoostPath, "1") == "1"
 	}
 
 	return state
 }
 
-func applySettings(governor, epp, epb string) error {
+func applySettings(governor, epp, epb, boost string) error {
 	state := readCurrentState()
 
 	if governor != "-" {
@@ -158,6 +170,13 @@ func applySettings(governor, epp, epb string) error {
 		if !state.HasEPB || err != nil || epbValue < 0 || epbValue > 15 {
 			return fmt.Errorf("invalid EPB: %s", epb)
 		}
+	}
+
+	if boost != "-" && boost != "0" && boost != "1" {
+		return fmt.Errorf("invalid boost value: %s", boost)
+	}
+	if boost != "-" && !state.HasBoost {
+		return fmt.Errorf("turbo boost control not supported")
 	}
 
 	policies, err := cpuPolicies()
@@ -207,6 +226,21 @@ func applySettings(governor, epp, epb string) error {
 		}
 	}
 
+	if boost != "-" {
+		val := boost
+		if state.BoostInverted {
+			if boost == "1" {
+				val = "0"
+			} else {
+				val = "1"
+			}
+		}
+
+		if err := writeSysfs(state.BoostPath, val); err != nil {
+			errs = append(errs, fmt.Sprintf("Turbo Boost (%s): %v", state.BoostPath, err))
+		}
+	}
+
 	if len(errs) > 0 {
 		return fmt.Errorf("some settings could not be applied:\n\n%s", strings.Join(errs, "\n"))
 	}
@@ -214,13 +248,13 @@ func applySettings(governor, epp, epb string) error {
 	return nil
 }
 
-func applyAsRoot(governor, epp, epb string) error {
+func applyAsRoot(governor, epp, epb, boost string) error {
 	executable, err := os.Executable()
 	if err != nil {
 		return err
 	}
 
-	cmd := exec.Command("pkexec", executable, "--apply", governor, epp, epb)
+	cmd := exec.Command("pkexec", executable, "--apply", governor, epp, epb, boost)
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		message := strings.TrimSpace(string(output))
