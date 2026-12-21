@@ -135,6 +135,11 @@ func readCurrentState() CPUState {
 		}
 	}
 
+	if fileExists(epbPath) {
+		state.HasEPB = true
+		state.EPB = readFile(epbPath, "6")
+	}
+
 	if fileExists(intelTurboPath) {
 		state.HasBoost = true
 		state.BoostPath = intelTurboPath

@@ -31,7 +31,7 @@ func makeComboRow(title, subtitle string, values []string) *adw.ComboRow {
 func activate(app *adw.Application) {
 	window := adw.NewApplicationWindow(&app.Application)
 	window.SetTitle("CPU Tuner")
-	window.SetSizeRequest(750, 520)
+	window.SetSizeRequest(500, 620)
 	window.SetResizable(false)
 
 	toastOverlay := adw.NewToastOverlay()
