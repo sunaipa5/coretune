@@ -30,7 +30,7 @@ func makeComboRow(title, subtitle string, values []string) *adw.ComboRow {
 
 func activate(app *adw.Application) {
 	window := adw.NewApplicationWindow(&app.Application)
-	window.SetTitle("CPU Tuner")
+	window.SetTitle("CoreTune")
 	window.SetSizeRequest(500, 620)
 	window.SetResizable(false)
 

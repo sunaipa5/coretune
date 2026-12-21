@@ -2,7 +2,9 @@
 
 Minimal GTK4/Libadwaita app written in Go to manage Linux CPU governor, EPP, Intel EPB, and Turbo Boost settings via `sysfs`.
 
-![CoreTune screenshot](assets/screenshot.png)
+<div align="center">
+<img src="assets/screenshot.png" width="500">
+</div>
 
 ## Features
 
