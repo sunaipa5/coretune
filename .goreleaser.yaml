@@ -1,0 +1,67 @@
+version: 2
+
+project_name: coretune
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: coretune-linux
+    main: .
+    binary: coretune
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X github.com/sunaipa5/coretune/main.Version={{ if .IsSnapshot }}{{ .Version }}-dev{{ else }}{{ .Version }}{{ end }}
+archives:
+  - id: default-archive
+    formats:
+      - tar.gz
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else }}{{ .Arch }}{{ end }}
+
+nfpms:
+  - id: linux-packages
+    package_name: cputune
+    ids:
+      - coretune-linux
+    vendor: Sunaipa
+    homepage: https://github.com/sunaipa5/coretune
+    maintainer: Sunaipa
+    description:
+      A lightweight desktop application written in Go with GTK4 and Libadwaita
+      \ for managing Linux CPU frequency scaling and power preferences via sysfs.
+      \ Supports CPU governor selection, Energy Performance Preference (EPP) on
+      \ compatible Intel and AMD systems, and Intel Energy Performance Bias (EPB).
+      \ Unsupported hardware controls are hidden automatically.
+    license: MIT
+    formats:
+      - deb
+      - rpm
+      - apk
+    bindir: /usr/bin
+    contents:
+      - src: ./assets/coretune.desktop
+        dst: /usr/share/applications/coretune.desktop
+      - src: ./assets/app_icon.png
+        dst: /usr/share/icons/hicolor/512x512/apps/coretune.png
+
+checksum:
+  name_template: "checksums.txt"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="chipBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6f5f4" />
+      <stop offset="100%" stop-color="#deddda" />
+    </linearGradient>
+    <linearGradient id="chipCore" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d3846" />
+      <stop offset="100%" stop-color="#241f31" />
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f9f06b" />
+      <stop offset="100%" stop-color="#f5c211" />
+    </linearGradient>
+  </defs>
+
+  <g fill="#c0bfbc">
+    <rect x="42" y="18" width="8" height="16" rx="3" />
+    <rect x="60" y="18" width="8" height="16" rx="3" />
+    <rect x="78" y="18" width="8" height="16" rx="3" />
+
+    <rect x="42" y="94" width="8" height="16" rx="3" />
+    <rect x="60" y="94" width="8" height="16" rx="3" />
+    <rect x="78" y="94" width="8" height="16" rx="3" />
+
+    <rect x="18" y="42" width="16" height="8" rx="3" />
+    <rect x="18" y="60" width="16" height="8" rx="3" />
+    <rect x="18" y="78" width="16" height="8" rx="3" />
+
+    <rect x="94" y="42" width="16" height="8" rx="3" />
+    <rect x="94" y="60" width="16" height="8" rx="3" />
+    <rect x="94" y="78" width="16" height="8" rx="3" />
+  </g>
+
+  <rect x="28" y="30" width="72" height="72" rx="14" fill="#9a9996" />
+  <rect x="28" y="26" width="72" height="72" rx="14" fill="url(#chipBody)" />
+
+  <rect x="38" y="36" width="52" height="52" rx="9" fill="url(#chipCore)" />
+
+  <path d="M 67 43 L 49 65 L 62 65 L 59 81 L 79 58 L 66 58 Z" fill="url(#boltGrad)" stroke="#e5a50a" stroke-width="1.5" stroke-linejoin="round" />
+</svg>

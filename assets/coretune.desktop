@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=CoreTune
+Comment=Minimal GTK4/Libadwaita utility for tuning Linux CPU power settings
+Exec=coretune
+Icon=coretune
+Terminal=false
+Categories=System;HardwareSettings;Utility;
+Keywords=cpu;governor;epp;epb;power;performance;frequency;tuning;
+StartupWMClass=io.github.sunaipa5.coretune

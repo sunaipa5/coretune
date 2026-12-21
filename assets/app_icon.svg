@@ -1,0 +1,58 @@
+<svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="512"
+    height="512"
+    viewBox="0 0 128 128"
+>
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5e5c64" />
+      <stop offset="100%" stop-color="#3d3846" />
+    </linearGradient>
+    <linearGradient id="chipBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f6f5f4" />
+      <stop offset="100%" stop-color="#deddda" />
+    </linearGradient>
+    <linearGradient id="chipCore" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ccc" />
+      <stop offset="100%" stop-color="#888" />
+    </linearGradient>
+    <linearGradient id="boltGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f9f06b" />
+      <stop offset="100%" stop-color="#f5c211" />
+    </linearGradient>
+  </defs>
+
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="url(#bgGrad)" />
+
+  <g transform="translate(64 64) scale(0.76) translate(-64 -64)">
+    <g fill="#deddda">
+      <rect x="42" y="18" width="8" height="16" rx="3" />
+      <rect x="60" y="18" width="8" height="16" rx="3" />
+      <rect x="78" y="18" width="8" height="16" rx="3" />
+
+      <rect x="42" y="94" width="8" height="16" rx="3" />
+      <rect x="60" y="94" width="8" height="16" rx="3" />
+      <rect x="78" y="94" width="8" height="16" rx="3" />
+
+      <rect x="18" y="42" width="16" height="8" rx="3" />
+      <rect x="18" y="60" width="16" height="8" rx="3" />
+      <rect x="18" y="78" width="16" height="8" rx="3" />
+
+      <rect x="94" y="42" width="16" height="8" rx="3" />
+      <rect x="94" y="60" width="16" height="8" rx="3" />
+      <rect x="94" y="78" width="16" height="8" rx="3" />
+    </g>
+
+    <rect x="28" y="28" width="72" height="72" rx="14" fill="url(#chipBody)" />
+    <rect x="38" y="38" width="52" height="52" rx="9" fill="url(#chipCore)" />
+
+    <path
+            d="M 67 45 L 49 67 L 62 67 L 59 83 L 79 60 L 66 60 Z"
+            fill="url(#boltGrad)"
+            stroke="#e5a50a"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+        />
+  </g>
+</svg>
