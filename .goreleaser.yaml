@@ -31,7 +31,7 @@ archives:
 
 nfpms:
   - id: linux-packages
-    package_name: cputune
+    package_name: coretune
     ids:
       - coretune-linux
     vendor: Sunaipa
